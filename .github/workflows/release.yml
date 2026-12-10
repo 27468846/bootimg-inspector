@@ -24,18 +24,36 @@ jobs:
           gradle-version: '8.7'
 
       - name: Restore keystore
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
-        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > release.keystore
-
-      - name: Build release APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
-          gradle assembleRelease --no-daemon --stacktrace \
-            -PRELEASE_STORE_FILE=release.keystore \
-            -PRELEASE_STORE_PASSWORD=${{ secrets.KEYSTORE_PASSWORD }} \
-            -PRELEASE_KEY_ALIAS=${{ secrets.KEY_ALIAS }} \
-            -PRELEASE_KEY_PASSWORD=${{ secrets.KEY_PASSWORD }}
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > release.keystore
+            echo "SIGNED=1" >> "$GITHUB_ENV"
+          else
+            echo "未配置 KEYSTORE_BASE64，本次产出未签名 APK"
+          fi
+
+      - name: Build APK
+        env:
+          STORE_PWD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PWD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$SIGNED" ]; then
+            gradle assembleRelease --no-daemon --stacktrace \
+              -PRELEASE_STORE_FILE=release.keystore \
+              -PRELEASE_STORE_PASSWORD="$STORE_PWD" \
+              -PRELEASE_KEY_ALIAS="$KEY_ALIAS" \
+              -PRELEASE_KEY_PASSWORD="$KEY_PWD"
+          else
+            gradle assembleDebug --no-daemon --stacktrace
+          fi
 
       - uses: softprops/action-gh-release@v2
         with:
-          files: app/build/outputs/apk/release/*.apk
+          files: |
+            app/build/outputs/apk/release/*.apk
+            app/build/outputs/apk/debug/*.apk
+          fail_on_unmatched_files: false
           generate_release_notes: true
