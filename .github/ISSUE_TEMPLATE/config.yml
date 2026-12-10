@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 使用问题
+    url: https://github.com/27468846/bootimg-inspector/discussions
+    about: 不确定是不是 bug 的疑问请走 Discussions

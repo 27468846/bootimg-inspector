@@ -1,0 +1,43 @@
+name: Bug 报告
+description: 解析结果不对、崩溃或界面异常
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先确认你用的是最新 Release。涉及具体镜像时，只需要提供 `uname -r` 与镜像头字段，不要上传整包私有机型镜像。
+  - type: input
+    id: version
+    attributes:
+      label: App 版本
+      placeholder: 1.1.0
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: 设备与系统
+      placeholder: Redmi Note 11T Pro+ / MIUI 14 (Android 13)
+    validations:
+      required: true
+  - type: textarea
+    id: expect
+    attributes:
+      label: 期望结果
+      placeholder: 应该显示 uname -r 为 xxx
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果
+      description: 贴出界面上显示的内容，或崩溃堆栈
+    validations:
+      required: true
+  - type: textarea
+    id: image
+    attributes:
+      label: 镜像信息
+      description: 镜像来源（boot / vendor_boot / 分区 dump）、大小、头部 hexdump 前 64 字节
+    validations:
+      required: false

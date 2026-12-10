@@ -1,0 +1,25 @@
+name: 功能建议
+description: 希望支持新的镜像格式或字段
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: 想要什么
+      placeholder: 希望支持解出 ramdisk 内的 init 脚本
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: 使用场景
+      placeholder: 判断 ROM 是否被二次打包
+    validations:
+      required: true
+  - type: input
+    id: format
+    attributes:
+      label: 相关格式或规范
+      placeholder: boot header v3 / MTK header / AVB vbmeta
+    validations:
+      required: false
